@@ -1,0 +1,9 @@
+BASE_URL = "https://fapi.asterdex.com"
+WS_URL = "wss://fstream.asterdex.com/ws"
+SYMBOL = "BTCUSDT"
+INTERVAL = "1m"
+MOMENTUM_THRESHOLD = 0.1
+TAKE_PROFIT_PERCENT = 10.0
+STOP_LOSS_PERCENT = 5.0
+WAIT_TIME_AFTER_LOSS = 60
+CHECK_INTERVAL = 5

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asterbot Terminal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0d1117;
+            color: #c9d1d9;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #58a6ff;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        .panel {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .panel h2 {
+            color: #8b949e;
+            font-size: 14px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #8b949e;
+            font-size: 12px;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 4px;
+            color: #c9d1d9;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #58a6ff;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: #238636;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #2ea043;
+        }
+        .btn-danger {
+            background: #da3633;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #f85149;
+        }
+        .btn-secondary {
+            background: #30363d;
+            color: #c9d1d9;
+        }
+        .btn-secondary:hover {
+            background: #484f58;
+        }
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-connected {
+            background: #238636;
+        }
+        .status-disconnected {
+            background: #da3633;
+        }
+        .status-running {
+            background: #58a6ff;
+        }
+        .output {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 4px;
+            padding: 15px;
+            height: 300px;
+            overflow-y: auto;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        .output-line {
+            margin-bottom: 5px;
+        }
+        .output-time {
+            color: #484f58;
+        }
+        .output-info {
+            color: #58a6ff;
+        }
+        .output-success {
+            color: #3fb950;
+        }
+        .output-error {
+            color: #f85149;
+        }
+        .output-warning {
+            color: #d29922;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        .stat-box {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 4px;
+            padding: 15px;
+        }
+        .stat-label {
+            color: #8b949e;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+        .stat-value {
+            color: #c9d1d9;
+            font-size: 18px;
+            margin-top: 5px;
+        }
+        .stat-value.positive {
+            color: #3fb950;
+        }
+        .stat-value.negative {
+            color: #f85149;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 ASTERBOT TERMINAL</h1>
+        
+        <div class="panel">
+            <h2>Configuration</h2>
+            <div class="form-group">
+                <label>Main Wallet Address (user)</label>
+                <input type="text" id="apiKey" placeholder="0x...">
+            </div>
+            <div class="form-group">
+                <label>Agent Wallet Private Key (signer)</label>
+                <input type="password" id="secretKey" placeholder="Enter Agent wallet private key">
+            </div>
+            <div class="form-group">
+                <label>Position Amount (USDT)</label>
+                <input type="number" id="positionAmount" step="1" min="1" placeholder="100">
+            </div>
+            <p style="color: #8b949e; font-size: 11px; margin-bottom: 15px;">
+                To get your API credentials: Go to Aster DEX API Dashboard, connect your wallet, create an Agent wallet, and use the Agent address and private key.
+            </p>
+            <div class="btn-row">
+                <button class="btn btn-primary" onclick="configureBot()">Configure</button>
+                <button class="btn btn-secondary" onclick="testConnection()">Test Connection</button>
+            </div>
+        </div>
+        
+        <div class="panel" id="controlPanel" class="hidden">
+            <h2>Trading Control</h2>
+            <div class="btn-row">
+                <button class="btn btn-primary" onclick="startBot()">Start Bot</button>
+                <button class="btn btn-danger" onclick="stopBot()">Stop Bot</button>
+                <button class="btn btn-secondary" onclick="getSignal()">Get Signal</button>
+                <button class="btn btn-secondary" onclick="closePosition()">Close Position</button>
+            </div>
+        </div>
+        
+        <div class="panel">
+            <h2>Status</h2>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Bot Status</div>
+                    <div class="stat-value" id="botStatus">
+                        <span class="status-indicator status-disconnected"></span>Not Running
+                    </div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Connection</div>
+                    <div class="stat-value" id="connectionStatus">
+                        <span class="status-indicator status-disconnected"></span>Disconnected
+                    </div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">BTC Price</div>
+                    <div class="stat-value" id="btcPrice">--</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Position</div>
+                    <div class="stat-value" id="positionStatus">No Position</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="panel">
+            <h2>Terminal Output</h2>
+            <div class="output" id="output"></div>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:8000';
+        
+        function log(message, type = 'info') {
+            const output = document.getElementById('output');
+            const time = new Date().toLocaleTimeString();
+            const line = document.createElement('div');
+            line.className = 'output-line';
+            line.innerHTML = `<span class="output-time">[${time}]</span> <span class="output-${type}">${message}</span>`;
+            output.appendChild(line);
+            output.scrollTop = output.scrollHeight;
+        }
+        
+        async function configureBot() {
+            const apiKey = document.getElementById('apiKey').value;
+            const secretKey = document.getElementById('secretKey').value;
+            const positionAmount = parseFloat(document.getElementById('positionAmount').value);
+            
+            if (!apiKey || !secretKey || !positionAmount) {
+                log('Please fill in all fields', 'error');
+                return;
+            }
+            
+            localStorage.setItem('asterbot_apiKey', apiKey);
+            localStorage.setItem('asterbot_secretKey', secretKey);
+            localStorage.setItem('asterbot_positionAmount', positionAmount);
+            
+            log('Configuring bot...', 'info');
+            
+            try {
+                const response = await fetch(`${API_URL}/config`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({apiKey, secretKey, positionAmount})
+                });
+                
+                const data = await response.json();
+                log(`Bot configured: ${data.apiKey}, Amount: ${data.positionAmount} USDT (~${data.btcEquivalent} BTC)`, 'success');
+                document.getElementById('controlPanel').classList.remove('hidden');
+                document.getElementById('connectionStatus').innerHTML = '<span class="status-indicator status-connected"></span>Connected';
+            } catch (e) {
+                log(`Configuration failed: ${e.message}`, 'error');
+            }
+        }
+        
+        async function testConnection() {
+            log('Testing connection...', 'info');
+            try {
+                const response = await fetch(`${API_URL}/ping`);
+                const data = await response.json();
+                log(`Connection OK: ${data.message}`, 'success');
+                document.getElementById('connectionStatus').innerHTML = '<span class="status-indicator status-connected"></span>Connected';
+            } catch (e) {
+                log(`Connection failed: ${e.message}`, 'error');
+                document.getElementById('connectionStatus').innerHTML = '<span class="status-indicator status-disconnected"></span>Disconnected';
+            }
+        }
+        
+        async function startBot() {
+            log('Starting bot...', 'info');
+            try {
+                const response = await fetch(`${API_URL}/start`, {method: 'POST'});
+                const data = await response.json();
+                log(`Bot started: ${data.status}`, 'success');
+                document.getElementById('botStatus').innerHTML = '<span class="status-indicator status-running"></span>Running';
+                startPolling();
+            } catch (e) {
+                log(`Start failed: ${e.message}`, 'error');
+            }
+        }
+        
+        async function stopBot() {
+            log('Stopping bot...', 'info');
+            try {
+                const response = await fetch(`${API_URL}/stop`, {method: 'POST'});
+                const data = await response.json();
+                log(`Bot stopped: ${data.status}`, 'success');
+                document.getElementById('botStatus').innerHTML = '<span class="status-indicator status-disconnected"></span>Stopped';
+            } catch (e) {
+                log(`Stop failed: ${e.message}`, 'error');
+            }
+        }
+        
+        async function getSignal() {
+            log('Getting trading signal...', 'info');
+            try {
+                const response = await fetch(`${API_URL}/signal`);
+                const data = await response.json();
+                log(`Signal: ${data.signal} | Price: $${data.current_price} | Accel: ${data.normalized_acceleration.toFixed(4)}`, 'success');
+            } catch (e) {
+                log(`Signal failed: ${e.message}`, 'error');
+            }
+        }
+        
+        async function closePosition() {
+            log('Closing position...', 'info');
+            try {
+                const response = await fetch(`${API_URL}/close`, {method: 'POST'});
+                const data = await response.json();
+                log(`Position closed: ${data.closed}`, 'success');
+            } catch (e) {
+                log(`Close failed: ${e.message}`, 'error');
+            }
+        }
+        
+        async function updateStatus() {
+            try {
+                const priceRes = await fetch(`${API_URL}/price`);
+                const priceData = await priceRes.json();
+                document.getElementById('btcPrice').textContent = `$${priceData.price.toLocaleString()}`;
+                
+                const posRes = await fetch(`${API_URL}/position`);
+                const posData = await posRes.json();
+                
+                if (posData.has_position) {
+                    const pnlClass = posData.pnl_percent >= 0 ? 'positive' : 'negative';
+                    document.getElementById('positionStatus').innerHTML = 
+                        `${posData.side} ${posData.quantity}BTC<br><span class="${pnlClass}">${posData.pnl_percent.toFixed(2)}%</span>`;
+                } else {
+                    document.getElementById('positionStatus').textContent = 'No Position';
+                }
+            } catch (e) {
+                console.error('Status update failed:', e);
+            }
+        }
+        
+        let pollingInterval;
+        function startPolling() {
+            pollingInterval = setInterval(updateStatus, 5000);
+            updateStatus();
+        }
+        
+        window.onload = function() {
+            const savedApiKey = localStorage.getItem('asterbot_apiKey');
+            const savedSecretKey = localStorage.getItem('asterbot_secretKey');
+            const savedAmount = localStorage.getItem('asterbot_positionAmount');
+            
+            if (savedApiKey) document.getElementById('apiKey').value = savedApiKey;
+            if (savedSecretKey) document.getElementById('secretKey').value = savedSecretKey;
+            if (savedAmount) document.getElementById('positionAmount').value = savedAmount;
+            
+            log('Asterbot Terminal loaded. Configure your API keys to begin.', 'info');
+        };
+    </script>
+</body>
+</html>
