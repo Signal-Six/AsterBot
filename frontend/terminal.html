@@ -214,7 +214,7 @@
         
         <div class="panel">
             <h2>Status</h2>
-            <div class="stats-grid">
+            <div class="stats-grid" style="grid-template-columns: repeat(5, 1fr);">
                 <div class="stat-box">
                     <div class="stat-label">Bot Status</div>
                     <div class="stat-value" id="botStatus">
@@ -228,12 +228,20 @@
                     </div>
                 </div>
                 <div class="stat-box">
-                    <div class="stat-label">BTC Price</div>
+                    <div class="stat-label">Current BTC Price</div>
                     <div class="stat-value" id="btcPrice">--</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Portfolio Value</div>
+                    <div class="stat-value" id="portfolioValue">--</div>
                 </div>
                 <div class="stat-box">
                     <div class="stat-label">Position</div>
                     <div class="stat-value" id="positionStatus">No Position</div>
+                    <div class="stat-label" style="margin-top:8px">Entry Price</div>
+                    <div class="stat-value" id="entryPrice">--</div>
+                    <div class="stat-label" style="margin-top:8px">PnL</div>
+                    <div class="stat-value" id="pnlValue">--</div>
                 </div>
             </div>
         </div>
@@ -354,16 +362,31 @@
                 const priceRes = await fetch(`${API_URL}/price`);
                 const priceData = await priceRes.json();
                 document.getElementById('btcPrice').textContent = `$${priceData.price.toLocaleString()}`;
-                
+
+                // Fetch portfolio value
+                try {
+                    const portfolioRes = await fetch(`${API_URL}/portfolio`);
+                    const portfolioData = await portfolioRes.json();
+                    document.getElementById('portfolioValue').textContent = `$${portfolioData.totalValue.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+                } catch (e) {
+                    document.getElementById('portfolioValue').textContent = '--';
+                }
+
                 const posRes = await fetch(`${API_URL}/position`);
                 const posData = await posRes.json();
-                
+
                 if (posData.has_position) {
                     const pnlClass = posData.pnl_percent >= 0 ? 'positive' : 'negative';
-                    document.getElementById('positionStatus').innerHTML = 
-                        `${posData.side} ${posData.quantity}BTC<br><span class="${pnlClass}">${posData.pnl_percent.toFixed(2)}%</span>`;
+                    document.getElementById('positionStatus').innerHTML =
+                        `${posData.side} ${posData.quantity}BTC`;
+                    document.getElementById('entryPrice').textContent =
+                        `$${posData.entry_price.toLocaleString()}`;
+                    document.getElementById('pnlValue').innerHTML =
+                        `<span class="${pnlClass}">${posData.unrealized_pnl >= 0 ? '+' : ''}${posData.unrealized_pnl.toFixed(2)} USDT (${posData.pnl_percent >= 0 ? '+' : ''}${posData.pnl_percent.toFixed(2)}%)</span>`;
                 } else {
                     document.getElementById('positionStatus').textContent = 'No Position';
+                    document.getElementById('entryPrice').textContent = '--';
+                    document.getElementById('pnlValue').textContent = '--';
                 }
             } catch (e) {
                 console.error('Status update failed:', e);

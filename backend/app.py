@@ -173,6 +173,29 @@ async def get_balance():
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@app.get("/portfolio")
+async def get_portfolio():
+    if not client:
+        raise HTTPException(status_code=400, detail="Bot not configured")
+    try:
+        balance = client.get_balance()
+        current_price = client.get_ticker_price()
+
+        # Calculate total USDT value (sum of all asset values in USDT)
+        total_usdt_value = 0.0
+        for asset in balance:
+            # Each asset has balance and usdValue (or we calculate from balance * price)
+            usd_value = float(asset.get("usdValue", 0))
+            total_usdt_value += usd_value
+
+        return {
+            "totalValue": total_usdt_value,
+            "btcPrice": current_price,
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 def trading_loop():
     global is_running, stop_event
     wait_after_loss = False
